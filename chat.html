@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Connect | Live Messaging</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #1a73e8;
+            border-bottom: 2px solid #e8eaed;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        input {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-right: 5px;
+            font-size: 14px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #1557b0;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+        li {
+            background: #e8f0fe;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Secure Connect - Real-Time Chat Room</h2>
+
+    <div class="input-group">
+        <input id="username" placeholder="Your Name">
+        <input id="room" placeholder="Room ID">
+        <button onclick="joinRoom()">Connect</button>
+    </div>
+
+    <div class="input-group">
+        <input id="message" placeholder="Type your message here...">
+        <button onclick="sendMessage()">Send Message</button>
+    </div>
+
+    <ul id="messages"></ul>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        function joinRoom() {
+            const room = document.getElementById("room").value;
+            socket.emit("joinRoom", room);
+        }
+
+        function sendMessage() {
+            const username = document.getElementById("username").value;
+            const room = document.getElementById("room").value;
+            const message = document.getElementById("message").value;
+
+            socket.emit("chatMessage", { username, room, message });
+            document.getElementById("message").value = "";
+        }
+
+        socket.on("chatMessage", (data) => {
+            const li = document.createElement("li");
+            li.textContent = data.username + ": " + data.message;
+            document.getElementById("messages").appendChild(li);
+        });
+    </script>
+</body>
+</html>
